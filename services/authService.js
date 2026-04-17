@@ -1,10 +1,23 @@
-// Mock service for StudyCord Auth
+const prisma = require("../lib/prisma");
+
+// Service for StudyCord Auth using Prisma
 exports.registerUser = async (userData) => {
-    // Logic for registration with Supabase Auth or DB
-    return { id: "1", email: userData.email, name: userData.name };
+    return await prisma.user.create({
+        data: {
+            email: userData.email,
+            fullName: userData.name,
+            // Additional fields can be added here
+        }
+    });
 };
 
 exports.loginUser = async (credentials) => {
-    // Logic for login
-    return { token: "fake-jwt-token", user: { id: "1", email: credentials.email } };
+    const user = await prisma.user.findUnique({
+        where: { email: credentials.email }
+    });
+
+    if (!user) throw new Error("User not found");
+
+    // Logic for password verification (Mock)
+    return { token: "fake-jwt-token", user };
 };

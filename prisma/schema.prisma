@@ -1,0 +1,70 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model University {
+  id          String      @id @default(uuid())
+  name        String
+  communities Community[]
+  users       User[]
+}
+
+model User {
+  id            String            @id @default(uuid())
+  email         String            @unique
+  fullName      String?
+  avatarUrl     String?
+  universityId  String?
+  university    University?       @relation(fields: [universityId], references: [id])
+  memberships   CommunityMember[]
+  messages      Message[]
+  ownedCommunities Community[]    @relation("CommunityOwner")
+}
+
+model Community {
+  id          String            @id @default(uuid())
+  name        String
+  slug        String            @unique
+  ownerId     String
+  owner       User              @relation("CommunityOwner", fields: [ownerId], references: [id])
+  universityId String
+  university  University        @relation(fields: [universityId], references: [id])
+  channels    Channel[]
+  members     CommunityMember[]
+}
+
+model CommunityMember {
+  id          String    @id @default(uuid())
+  userId      String
+  communityId String
+  user        User      @relation(fields: [userId], references: [id])
+  community   Community @relation(fields: [communityId], references: [id])
+
+  @@unique([userId, communityId])
+}
+
+model Channel {
+  id          String    @id @default(uuid())
+  name        String
+  type        String    // "text" or "voice"
+  communityId String
+  community   Community @relation(fields: [communityId], references: [id])
+  messages    Message[]
+}
+
+model Message {
+  id          String   @id @default(uuid())
+  content     String
+  createdAt   DateTime @default(now())
+  channelId   String
+  userId      String
+  channel     Channel  @relation(fields: [channelId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
+}
